@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "{{APP_VERSION}}",
+  "id": "{{APP_ID}}",
+  "packageName": "com.arrived.app",
+  "developer": {
+    "name": "Arrived",
+    "websiteUrl": "{{HOST_URL}}",
+    "privacyUrl": "{{PRIVACY_URL}}",
+    "termsOfUseUrl": "{{TERMS_URL}}"
+  },
+  "name": {
+    "short": "{{APP_NAME_SHORT}}",
+    "full": "{{APP_NAME_FULL}}"
+  },
+  "description": {
+    "short": "{{APP_SHORT_DESCRIPTION}}",
+    "full": "{{APP_LONG_DESCRIPTION}}"
+  },
+  "accentColor": "#6264A7",
+  "staticTabs": [
+    {
+      "entityId": "arrived-personal-tab",
+      "name": "{{APP_NAME_SHORT}}",
+      "contentUrl": "{{HOST_URL}}/teams",
+      "websiteUrl": "{{HOST_URL}}",
+      "scopes": ["personal"]
+    }
+  ],
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "validDomains": [
+    "{{HOST_DOMAIN}}"
+  ],
+  "webApplicationInfo": {
+    "id": "{{AAD_APP_ID}}",
+    "resource": "{{HOST_URL}}"
+  },
+  "devicePermissions": ["geolocation"],
+  "defaultBlockUntilAdminAction": false,
+  "supportsTheme": ["default", "dark", "contrast"]
+}

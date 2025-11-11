@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Arrived
 
-## Getting Started
+Next.js application prepared to ship as a custom Microsoft Teams personal app.
 
-First, run the development server:
+## Local development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Install dependencies once: `npm install`.
+- Run the dev server: `npm run dev` (defaults to http://localhost:3000).
+- Lint the project: `npm run lint`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+A Teams-specific surface is available at `/teams` and automatically loads the Microsoft Teams JavaScript SDK when it detects the app running inside a tab.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Make a Teams app package
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Host the app on an HTTPS URL that Teams can reach (for example, `https://arrived.example.com`).
+2. Export the values listed below (or add them to your `.env.local`).
+3. Run `npm run build:teams`.
+4. Find the resulting zip file in `dist/teams-manifest/arrived-teams-<version>.zip` and upload it to the [Teams Developer Portal](https://dev.teams.microsoft.com/apps) as a custom app.
 
-## Learn More
+### Environment variables used by `build:teams`
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Required | Description |
+| --- | --- | --- |
+| `TEAMS_HOST_URL` | ✅ | HTTPS origin where this Next.js app is hosted (e.g. `https://arrived.example.com`). |
+| `TEAMS_HOST_DOMAIN` | ➖ | Domain override for `validDomains` (falls back to the hostname parsed from `TEAMS_HOST_URL`). |
+| `TEAMS_APP_ID` | ✅ (recommended) | Stable GUID for the Teams app. A random one is generated if omitted, but the ID would change every run. |
+| `TEAMS_AAD_APP_ID` | ➖ | Azure AD application ID if you leverage SSO. Defaults to all zeros. |
+| `TEAMS_APP_VERSION` | ✅ | Semantic version for the package (e.g. `1.0.3`). Defaults to `1.0.0`. |
+| `TEAMS_APP_NAME_SHORT` / `TEAMS_APP_NAME_FULL` | ➖ | Overrides for the display name. |
+| `TEAMS_APP_SHORT_DESCRIPTION` / `TEAMS_APP_LONG_DESCRIPTION` | ➖ | Copy used in the manifest. |
+| `TEAMS_APP_PRIVACY_URL` / `TEAMS_APP_TERMS_URL` | ➖ | Links surfaced in the Teams store listing (default to `<host>/privacy` and `<host>/terms`). |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The script fills in `teams/manifest.template.json`, copies the Teams-ready icons from `teams/assets`, and zips the bundle.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Why this works inside Teams
 
-## Deploy on Vercel
+- `next.config.ts` adds the `frame-ancestors` CSP directive and relaxes `X-Frame-Options` so Microsoft Teams can iframe the site.
+- The `/teams` route contains UI tailored for a personal tab and calls `microsoftTeams.app.initialize()` via a lightweight client-only component.
+- Generated icons follow Teams guidelines (192 × 192 color, 32 × 32 outline) and live under `teams/assets` for reuse.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploy the built Next.js app wherever you normally host it, generate a fresh Teams package with the production URL, and upload that zip to your tenant to sideload or publish the custom app.
